@@ -1,7 +1,7 @@
 import { login } from '../../api/auth';
 import { ApiError } from '../../types/api';
 
-export function showLogin(root: HTMLElement, onSuccess: () => void, notice: string): void {
+export function showLogin(root: HTMLElement, onSuccess: () => void, notice: string, signal: AbortSignal): void {
   root.innerHTML = `
     <h1>Вход в каталог квестов</h1>
     <p role="status"></p>
@@ -28,7 +28,8 @@ export function showLogin(root: HTMLElement, onSuccess: () => void, notice: stri
     submit.textContent = 'Входим…';
     message.textContent = '';
     try {
-      await login({ email: email.value.trim(), password: password.value });
+      await login({ email: email.value.trim(), password: password.value }, signal);
+      if (signal.aborted) return;
       password.value = '';
       onSuccess();
     } catch (error) {

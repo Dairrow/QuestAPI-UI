@@ -6,6 +6,9 @@
 }
 
 body { margin: 0; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+nav button { margin-left: auto; }
+a { color: #16594a; }
 main {
   box-sizing: border-box;
   width: min(30rem, calc(100% - 2rem));

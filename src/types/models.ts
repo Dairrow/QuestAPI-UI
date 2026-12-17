@@ -3,6 +3,15 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface Quest {
+  id: number;
+  title: string;
+  description: string;
+  difficulty: number;
+  rewardId: number | null;
+  createdAt: string;
+}
+
 export interface AuthResponse {
   userId: number;
   username: string;
