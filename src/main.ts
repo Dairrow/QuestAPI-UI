@@ -1,8 +1,11 @@
 import { clearSession, getSession, sessionEvents, setProfile } from './api/session';
 import { getProfile } from './api/users';
+import { listQuests } from './api/quests';
+import { pageFromPath, paginate, withPage } from './services/catalog';
+import { catalogEntries } from './ui/pages/catalog';
 import { createRouter, routeUrl, type RouteContext } from './router/router';
 import { ApiError } from './types/api';
-import { UserRole } from './types/models';
+import { UserRole, type Quest } from './types/models';
 import { link, pageTitle } from './ui/components/navigation';
 import { errorBox, loading } from './ui/components/states';
 import { showLogin } from './ui/pages/login';
@@ -11,6 +14,7 @@ import './style.css';
 
 const root = document.querySelector<HTMLElement>('#app')!;
 const router = createRouter(render);
+let catalog: Quest[] | undefined;
 
 function openLogin(notice = '', returnTo = '/'): void {
   router.navigate(routeUrl('/login'), true, { notice, returnTo });
@@ -19,6 +23,7 @@ function openLogin(notice = '', returnTo = '/'): void {
 async function render(context: RouteContext): Promise<void> {
   const { route, signal } = context;
   const session = getSession();
+  if (route.name !== 'catalog' || !session) catalog = undefined;
   if (route.name === 'notFound') {
     const heading = pageTitle('404 — Страница не найдена');
     root.replaceChildren(heading, link('К каталогу', '/'));
@@ -71,11 +76,30 @@ async function render(context: RouteContext): Promise<void> {
       heading.focus();
       return;
     }
-    nav.prepend(link('Каталог', '/'), link('Создать квест', '/create'));
+    const page = pageFromPath(context.path);
+    nav.prepend(link('Каталог', withPage('/', page)), link('Создать квест', '/create'));
     const account = document.createElement('p');
     account.textContent = `Администратор: ${profile.username}`;
     root.insertBefore(account, nav);
-    await showQuests(content, context);
+    if (route.name === 'catalog') {
+      const heading = pageTitle('Каталог квестов');
+      content.append(heading);
+      if (!catalog) {
+        content.append(loading('Загружаем квесты…'));
+        const quests = await listQuests(signal);
+        if (signal.aborted) return;
+        catalog = quests.sort((left, right) => left.id - right.id);
+      }
+      const result = paginate(catalog, page);
+      const path = withPage('/', result.page);
+      if (context.path !== path) {
+        router.navigate(routeUrl(path), true);
+        return;
+      }
+      content.replaceChildren(heading, catalogEntries(result));
+    } else {
+      await showQuests(content, context, router.refresh);
+    }
     if (!signal.aborted) content.querySelector('h1')?.focus();
   } catch (error) {
     if (signal.aborted) return;

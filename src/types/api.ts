@@ -8,3 +8,10 @@ export class ApiError extends Error {
     this.name = 'ApiError';
   }
 }
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  page: number;
+  total: number;
+  limit: number;
+}
