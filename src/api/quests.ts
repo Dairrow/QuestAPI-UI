@@ -16,3 +16,7 @@ export function createQuest(input: QuestInput, signal: AbortSignal): Promise<Que
 export function updateQuest(id: number, input: QuestInput, signal: AbortSignal): Promise<Quest> {
   return request('/quests/' + id, { method: 'PUT', json: input, signal });
 }
+
+export function deleteQuest(id: number, signal: AbortSignal): Promise<void> {
+  return request('/quests/' + id, { method: 'DELETE', signal });
+}

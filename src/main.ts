@@ -104,7 +104,9 @@ async function render(context: RouteContext): Promise<void> {
         router.navigate(routeUrl(withPage('/detail/' + savedId, page)), true);
       });
     } else {
-      await showQuests(content, context, router.refresh);
+      await showQuests(content, context, router.refresh, () => {
+        router.navigate(routeUrl(withPage('/', page)), true);
+      });
     }
     if (!signal.aborted) content.querySelector('h1')?.focus();
   } catch (error) {
