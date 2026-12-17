@@ -10,6 +10,7 @@ import { link, pageTitle } from './ui/components/navigation';
 import { errorBox, loading } from './ui/components/states';
 import { showLogin } from './ui/pages/login';
 import { showQuests } from './ui/pages/quests';
+import { showQuestForm } from './ui/pages/questForm';
 import './style.css';
 
 const root = document.querySelector<HTMLElement>('#app')!;
@@ -77,7 +78,7 @@ async function render(context: RouteContext): Promise<void> {
       return;
     }
     const page = pageFromPath(context.path);
-    nav.prepend(link('Каталог', withPage('/', page)), link('Создать квест', '/create'));
+    nav.prepend(link('Каталог', withPage('/', page)), link('Создать квест', withPage('/create', page)));
     const account = document.createElement('p');
     account.textContent = `Администратор: ${profile.username}`;
     root.insertBefore(account, nav);
@@ -97,6 +98,11 @@ async function render(context: RouteContext): Promise<void> {
         return;
       }
       content.replaceChildren(heading, catalogEntries(result));
+    } else if (route.name === 'create' || route.name === 'edit') {
+      const id = route.name === 'edit' ? route.id : undefined;
+      await showQuestForm(content, id, page, signal, savedId => {
+        router.navigate(routeUrl(withPage('/detail/' + savedId, page)), true);
+      });
     } else {
       await showQuests(content, context, router.refresh);
     }

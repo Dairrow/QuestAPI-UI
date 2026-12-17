@@ -12,6 +12,14 @@ export interface Quest {
   createdAt: string;
 }
 
+export type QuestInput = Pick<Quest, 'title' | 'description' | 'difficulty' | 'rewardId'>;
+export const difficultyNames = ['Лёгкая', 'Средняя', 'Сложная', 'Легендарная'] as const;
+
+export interface RewardOption {
+  id: number;
+  name: string;
+}
+
 export interface AuthResponse {
   userId: number;
   username: string;

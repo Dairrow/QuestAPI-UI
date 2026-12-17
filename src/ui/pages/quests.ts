@@ -6,7 +6,7 @@ import type { RouteContext } from '../../router/router';
 import { link, pageTitle } from '../components/navigation';
 import { errorBox, loading } from '../components/states';
 
-const difficultyNames = ['Лёгкая', 'Средняя', 'Сложная', 'Легендарная'];
+import { difficultyNames } from '../../types/models';
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long' });
 
 function field(list: HTMLElement, label: string, value: string): HTMLElement {
@@ -46,10 +46,4 @@ export async function showQuests(content: HTMLElement, { route, path, signal }: 
     }
     return;
   }
-  const editing = route.name === 'edit';
-  content.append(pageTitle(editing ? 'Редактирование квеста' : 'Создание квеста'));
-  const note = document.createElement('p');
-  note.textContent = 'Форма будет доступна на этапе создания и редактирования квестов.';
-  content.append(note);
-  if (route.name === 'edit') content.append(link('Вернуться к карточке', withPage('/detail/' + route.id, page)));
 }
